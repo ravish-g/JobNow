@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" href="logo.png" />
+    <title>Login or sign up | JobNow</title>
+    <link rel="stylesheet" href="login.css" />
+    <script src="login.js" defer></script>
+  </head>
+  <body>
+    <header class="header">
+      <a class="back-link" href="/">← Back to jobs</a>
+      <a class="brand" href="/" aria-label="JobNow home">
+        <!-- Replace logo.png to change the logo across JobNow. -->
+        <img class="brand-mark" src="logo.png" alt="" />
+        <span>JobNow</span>
+      </a>
+    </header>
+
+    <main class="page">
+      <section class="card" aria-labelledby="form-heading">
+        <h1 id="form-heading">Welcome back.</h1>
+        <p class="intro" id="form-intro">Log in to your JobNow account.</p>
+
+        <div class="switcher" aria-label="Choose account action">
+          <button type="button" id="login-tab" aria-pressed="true">
+            Log in
+          </button>
+          <button type="button" id="signup-tab" aria-pressed="false">
+            Sign up
+          </button>
+        </div>
+
+        <form id="account-form">
+          <label for="email">Email address</label>
+          <input
+            id="email"
+            type="email"
+            autocomplete="email"
+            maxlength="254"
+            placeholder="you@example.com"
+            required
+          />
+
+          <label for="password">Password</label>
+          <input
+            id="password"
+            type="password"
+            autocomplete="current-password"
+            minlength="8"
+            maxlength="128"
+            required
+          />
+          <p class="hint" id="password-hint" hidden>
+            Use at least 8 characters.
+          </p>
+
+          <div id="signup-fields" hidden>
+            <label for="confirm-password">Confirm password</label>
+            <input
+              id="confirm-password"
+              type="password"
+              autocomplete="new-password"
+              minlength="8"
+              maxlength="128"
+            />
+            <label class="agreement">
+              <input id="terms" type="checkbox" />
+              <span>I agree to the portal terms below.</span>
+            </label>
+            <details>
+              <summary>Portal terms</summary>
+              <p>
+                Use accurate profile details and post genuine openings. The
+                admin can hide unsuitable listings. When you apply, the job
+                poster can review your contact details, education, skills and
+                résumé link.
+              </p>
+            </details>
+          </div>
+          <p id="message" class="message" role="status" aria-live="polite"></p>
+          <button class="submit" type="submit">
+            Continue <span aria-hidden="true">→</span>
+          </button>
+        </form>
+      </section>
+    </main>
+  </body>
+</html>

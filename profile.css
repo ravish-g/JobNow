@@ -1,0 +1,158 @@
+.profile-nav {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  min-height: 74px;
+}
+.profile-nav .brand {
+  margin-right: auto;
+}
+.profile-nav {
+  flex-wrap: wrap;
+  padding-block: 0.6rem;
+}
+.review-list {
+  list-style: none;
+  padding: 0;
+}
+.review-list li {
+  padding: 0.8rem 0;
+  border-bottom: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+.review-list select {
+  width: auto;
+}
+.profile-page {
+  width: min(920px, 100% - 2rem);
+  margin: 2rem auto 4rem;
+}
+.identity,
+.panel {
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 0.8rem;
+  overflow: hidden;
+}
+.cover {
+  height: clamp(110px, 18vw, 170px);
+  background:
+    repeating-linear-gradient(135deg, transparent 0 18px, #ffffff20 18px 20px),
+    linear-gradient(115deg, #423477, #897daf 64%, #c7a381);
+}
+.cover img,
+.portrait img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.identity-body {
+  padding: 0 1.5rem 1.5rem;
+  display: flow-root;
+}
+.portrait {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 90px;
+  height: 90px;
+  margin: -42px 0 0.6rem;
+  border: 4px solid white;
+  border-radius: 50%;
+  overflow: hidden;
+  background: #efeafa;
+  color: var(--purple);
+  font:
+    bold 1.8rem Georgia,
+    serif;
+}
+.portrait img {
+  position: absolute;
+  inset: 0;
+}
+#edit {
+  float: right;
+  margin-top: -2rem;
+}
+.identity h1 {
+  margin: 0.25rem 0;
+  font-size: clamp(2rem, 5vw, 3rem);
+  overflow-wrap: anywhere;
+}
+#email,
+.panel p,
+.panel li {
+  color: var(--muted);
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+.profile-columns {
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+  gap: 1rem;
+  margin-top: 1rem;
+}
+.panel {
+  padding: 1.5rem;
+}
+.panel h2,
+dialog h2 {
+  font:
+    bold 1.65rem Georgia,
+    serif;
+}
+.panel h3 {
+  margin: 1.4rem 0 0.4rem;
+  font-size: 1rem;
+}
+.panel ul {
+  padding: 0;
+  list-style: none;
+  margin: 0.4rem 0 0.75rem;
+}
+.panel li + li {
+  border-top: 1px solid var(--line);
+  margin-top: 0.5rem;
+  padding-top: 0.5rem;
+}
+.panel a:not(.button) {
+  color: var(--purple);
+}
+dialog {
+  max-height: 88vh;
+  overflow: auto;
+}
+dialog form {
+  margin: 0;
+}
+dialog label {
+  display: grid;
+  gap: 0.2rem;
+  margin-top: 0.8rem;
+  font-weight: 600;
+}
+dialog input,
+dialog textarea,
+dialog select {
+  width: 100%;
+  padding: 0.55rem;
+  border: 1px solid #bdb7cb;
+  border-radius: 0.35rem;
+  font: inherit;
+}
+dialog textarea {
+  min-height: 4.5rem;
+  resize: vertical;
+}
+dialog p {
+  font-size: 0.9rem;
+  margin: 0.6rem 0;
+}
+[role="alert"] {
+  color: #96352d;
+}
+@media (max-width: 650px) {
+  .profile-columns {
+    grid-template-columns: 1fr;
+  }
+}

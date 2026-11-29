@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" href="logo.png" />
+    <title>My profile | JobNow</title>
+    <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="profile.css" />
+    <script src="profile.js" defer></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container profile-nav">
+        <a class="brand" href="/">
+          <!-- Replace logo.png to change the logo across JobNow. -->
+          <img class="brand-mark" src="logo.png" alt="" /> JobNow
+        </a>
+        <a href="/#openings">Find jobs</a>
+        <a id="admin-link" href="/admin.html" hidden>Moderation</a>
+        <button id="logout" class="button button-outline">Log out</button>
+      </div>
+    </header>
+    <main class="profile-page">
+      <p id="notice" role="status"></p>
+      <div id="content" hidden>
+        <section class="identity">
+          <div class="cover"><img id="cover-image" alt="" hidden /></div>
+          <div class="identity-body">
+            <div class="portrait">
+              <span id="initials"></span
+              ><img id="portrait-image" alt="Profile photo" hidden />
+            </div>
+            <button id="edit" class="button button-outline">
+              Edit profile
+            </button>
+            <h1 id="display-name"></h1>
+            <p id="email"></p>
+          </div>
+        </section>
+        <div class="profile-columns">
+          <section class="panel">
+            <h2>Background</h2>
+            <h3>Education</h3>
+            <p id="education"></p>
+            <h3>Past experience</h3>
+            <p id="experience"></p>
+            <h3>Skills</h3>
+            <p id="skills"></p>
+            <h3>Résumé</h3>
+            <p id="resume"></p>
+          </section>
+          <section class="panel">
+            <h2>Job activity</h2>
+            <h3>Applied jobs</h3>
+            <ul id="applied"></ul>
+            <a class="button button-primary" href="/#openings">
+              Browse jobs <span aria-hidden="true">→</span>
+            </a>
+            <h3>Saved jobs</h3>
+            <ul id="saved"></ul>
+            <h3>My listings</h3>
+            <ul id="listings"></ul>
+            <button id="post" class="button button-outline">Post a job</button>
+          </section>
+        </div>
+      </div>
+    </main>
+    <dialog id="review" aria-labelledby="review-title">
+      <h2 id="review-title">Applicants</h2>
+      <p id="review-message" role="status"></p>
+      <ul id="applicants" class="review-list"></ul>
+      <button class="button button-outline" type="button" data-close>
+        Close
+      </button>
+    </dialog>
+    <dialog id="editor" aria-labelledby="edit-title">
+      <form id="profile-form">
+        <h2 id="edit-title">Edit profile</h2>
+        <label>Name<input name="name" maxlength="80" required /></label>
+        <label
+          >Education<textarea
+            name="education"
+            placeholder="Degree, college and years"
+            maxlength="1600"
+          ></textarea>
+        </label>
+        <label
+          >Past experience<textarea
+            name="experience"
+            placeholder="Role, organisation and what you worked on"
+            maxlength="1600"
+          ></textarea>
+        </label>
+        <label
+          >Skills<input
+            name="skills"
+            maxlength="300"
+            placeholder="HTML, SQL, Python"
+        /></label>
+        <label
+          >Résumé link<input
+            name="resume"
+            type="url"
+            maxlength="1000"
+            placeholder="https://…"
+        /></label>
+        <label
+          >Profile photo<input
+            type="file"
+            name="portrait"
+            accept="image/jpeg,image/png,image/webp"
+        /></label>
+        <label
+          >Cover photo<input
+            type="file"
+            name="cover"
+            accept="image/jpeg,image/png,image/webp"
+        /></label>
+        <p>JPG, PNG or WebP · up to 1 MB each</p>
+        <p role="alert"></p>
+        <button class="button button-primary">Save profile</button>
+        <button class="button button-outline" type="button" data-close>
+          Cancel
+        </button>
+      </form>
+    </dialog>
+    <dialog id="posting" aria-labelledby="post-title">
+      <form id="job-form">
+        <h2 id="post-title">Post a job</h2>
+        <label>Job title<input name="title" required maxlength="100" /></label>
+        <label>Company<input name="company" required maxlength="100" /></label>
+        <label
+          >Location<input name="location" required maxlength="100"
+        /></label>
+        <label
+          >Category<select name="category">
+            <option>Engineering</option>
+            <option>Sales</option>
+            <option>Marketing</option>
+            <option>Design</option>
+            <option>Finance</option>
+            <option>Human Resources</option>
+          </select></label
+        >
+        <label
+          >Type<select name="type">
+            <option>Internship</option>
+            <option>Full-time</option>
+          </select></label
+        >
+        <p role="alert"></p>
+        <button class="button button-primary">Publish job</button>
+        <button class="button button-outline" type="button" data-close>
+          Cancel
+        </button>
+      </form>
+    </dialog>
+  </body>
+</html>
