@@ -1,1 +1,1 @@
-this is my internet programming project - JobNow
+this is our internet programming project - JobNow
