@@ -1,5 +1,5 @@
 // Run with Node.js 24: node server.js
-// This server is for the local classroom demonstration and listens only on this laptop.
+// Railway supplies the port and storage folder. Local demos use the defaults.
 const http = require("node:http");
 const fs = require("node:fs");
 const path = require("node:path");
@@ -8,8 +8,17 @@ const { promisify } = require("node:util");
 const { DatabaseSync } = require("node:sqlite");
 
 const scrypt = promisify(crypto.scrypt);
-const port = 3000;
-const database = new DatabaseSync(path.join(__dirname, "jobnow.db"));
+const port = Number(process.env.PORT || 3000);
+const host = process.env.PORT ? "0.0.0.0" : "127.0.0.1";
+const dataFolder = process.env.RAILWAY_VOLUME_MOUNT_PATH || __dirname;
+const database = new DatabaseSync(path.join(dataFolder, "jobnow.db"));
+const allowedOrigins = new Set([
+  `http://localhost:${port}`,
+  `http://127.0.0.1:${port}`,
+]);
+if (process.env.RAILWAY_PUBLIC_DOMAIN) {
+  allowedOrigins.add(`https://${process.env.RAILWAY_PUBLIC_DOMAIN}`);
+}
 
 // Each user gets a unique ID, an email, a random salt and a password hash.
 database.exec(`
@@ -315,11 +324,7 @@ async function handleRequest(request, response) {
   if (request.method === "POST" && url.pathname.startsWith("/api/")) {
     // Browsers send Origin for these requests; reject cross-site form submissions.
     const origin = request.headers.origin;
-    if (
-      origin &&
-      origin !== "http://localhost:3000" &&
-      origin !== "http://127.0.0.1:3000"
-    ) {
+    if (origin && !allowedOrigins.has(origin)) {
       sendJson(response, 403, { message: "Request origin is not allowed." });
       return;
     }
@@ -480,8 +485,8 @@ http
       else response.end();
     });
   })
-  .listen(port, "127.0.0.1", () => {
-    console.log("JobNow is running at http://localhost:" + port);
+  .listen(port, host, () => {
+    console.log(`JobNow is listening on ${host}:${port}`);
   });
 // Account actions always use the signed-in user ID from the server session.
 function saveAccountActivity(route, data, userId, response) {
