@@ -1,5 +1,5 @@
 // Run with Node.js 24: node server.js
-// Railway supplies the port and storage folder. Local demos use the defaults.
+// Hosting services supply the listening address. Local demos use the defaults.
 const http = require("node:http");
 const fs = require("node:fs");
 const path = require("node:path");
@@ -9,7 +9,7 @@ const { DatabaseSync } = require("node:sqlite");
 
 const scrypt = promisify(crypto.scrypt);
 const port = Number(process.env.PORT || 3000);
-const host = process.env.PORT ? "0.0.0.0" : "127.0.0.1";
+const host = process.env.IP || (process.env.PORT ? "0.0.0.0" : "127.0.0.1");
 const dataFolder = process.env.RAILWAY_VOLUME_MOUNT_PATH || __dirname;
 const database = new DatabaseSync(path.join(dataFolder, "jobnow.db"));
 const allowedOrigins = new Set([
@@ -18,6 +18,9 @@ const allowedOrigins = new Set([
 ]);
 if (process.env.RAILWAY_PUBLIC_DOMAIN) {
   allowedOrigins.add(`https://${process.env.RAILWAY_PUBLIC_DOMAIN}`);
+}
+if (process.env.JOBNOW_PUBLIC_URL) {
+  allowedOrigins.add(new URL(process.env.JOBNOW_PUBLIC_URL).origin);
 }
 
 // Each user gets a unique ID, an email, a random salt and a password hash.
