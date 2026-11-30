@@ -2,7 +2,7 @@ const profileForm = document.querySelector("#profile-form");
 const jobForm = document.querySelector("#job-form");
 const editor = document.querySelector("#editor");
 const posting = document.querySelector("#posting");
-const textFields = ["name", "education", "experience", "skills", "resume"];
+const textFields = ["name", "education", "experience", "skills"];
 let profile = {};
 
 async function request(path, data) {
@@ -42,6 +42,12 @@ function showActivity(id, jobs, emptyMessage) {
       status.className = "tag";
       status.textContent = job.status;
       actions.append(status);
+      actions.append(actionButton("Withdraw application", async () => {
+        if (!window.confirm("Withdraw your application for " + job.title + " at " + job.company + "?")) return;
+        await request("withdraw", { id: job.id });
+        await refreshProfile();
+        document.querySelector("#notice").textContent = "Application withdrawn for " + job.title + ".";
+      }));
     }
     if (job.hidden) actions.append("Listing hidden");
     if (id === "listings") {
@@ -113,9 +119,9 @@ async function viewApplicants(job) {
     ]) {
       if (value) row.append(document.createElement("br"), value);
     }
-    if (person.resume && /^https?:\/\//i.test(person.resume)) {
+    if (person.resume_id || (person.resume && /^https?:\/\//i.test(person.resume))) {
       const resume = document.createElement("a");
-      resume.href = person.resume;
+      resume.href = person.resume_id ? "/api/resume?id=" + person.resume_id : person.resume;
       resume.target = "_blank";
       resume.rel = "noopener";
       resume.textContent = "View résumé";
@@ -164,10 +170,12 @@ async function refreshProfile() {
       profile[field] || "Nothing added yet.";
   }
   const resume = document.querySelector("#resume");
-  resume.textContent = "No résumé linked yet.";
-  if (profile.resume) {
+  resume.textContent = "Upload your PDF in Edit profile.";
+  if (data.resumeId || profile.resume) {
     const link = document.createElement("a");
-    link.href = profile.resume;
+    link.href = data.resumeId ? "/api/resume?id=" + data.resumeId : profile.resume;
+    link.target = "_blank";
+    link.rel = "noopener";
     link.textContent = "View résumé";
     resume.replaceChildren(link);
   }
@@ -207,10 +215,14 @@ async function readPhoto(file) {
   ) {
     throw new Error("Choose a JPG, PNG or WebP image under 1 MB.");
   }
+  return readFile(file);
+}
+
+function readFile(file) {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
     reader.onload = () => resolve(reader.result);
-    reader.onerror = () => reject(new Error("Could not read this photo."));
+    reader.onerror = () => reject(new Error("Could not read this file."));
     reader.readAsDataURL(file);
   });
 }
@@ -225,6 +237,10 @@ async function saveForm(event) {
   try {
     const values = Object.fromEntries(new FormData(form));
     if (form === profileForm) {
+      const pdf = values.resumeFile;
+      if (pdf.size > 2 * 1024 * 1024) throw new Error("Choose a PDF smaller than 2 MB.");
+      values.resumeFile = pdf.size ? (await readFile(pdf)).split(",")[1] : "";
+      values.resume = profile.resume || "";
       for (const key of ["portrait", "cover"]) {
         values[key] = values[key].size
           ? await readPhoto(values[key])

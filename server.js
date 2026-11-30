@@ -36,6 +36,12 @@ database.exec(`
     PRIMARY KEY (user_id, job_id)
   );
 `);
+// Keep uploaded versions so replacing a résumé doesn't alter past applications.
+database.exec("CREATE TABLE IF NOT EXISTS resumes (id INTEGER PRIMARY KEY, user_id INTEGER NOT NULL REFERENCES users(id), pdf BLOB NOT NULL)");
+if (!database.prepare("PRAGMA table_info(applications)").all().some(column => column.name === "resume_id")) {
+  database.exec("ALTER TABLE applications ADD COLUMN resume_id INTEGER REFERENCES resumes(id)");
+}
+const latestResume = database.prepare("SELECT id FROM resumes WHERE user_id = ? ORDER BY id DESC LIMIT 1");
 const sampleJobs = [
   [
     1,
@@ -182,6 +188,20 @@ async function readBody(request, limit = 8192) {
 
 async function handleRequest(request, response) {
   const url = new URL(request.url, "http://localhost:" + port);
+  if (request.method === "GET" && url.pathname === "/api/resume") {
+    const session = getSession(request);
+    if (!session) return sendJson(response, 401, {message: "Please log in."});
+    const file = database.prepare(`
+      SELECT pdf FROM resumes WHERE id = ? AND (user_id = ? OR EXISTS (
+        SELECT 1 FROM applications JOIN jobs ON jobs.id = applications.job_id
+        WHERE applications.resume_id = resumes.id AND jobs.owner = ?
+      ))
+    `).get(Number(url.searchParams.get("id")), session.userId, session.userId);
+    if (!file) return sendJson(response, 404, {message: "Résumé unavailable."});
+    response.writeHead(200, {"Content-Type": "application/pdf", "Cache-Control": "no-store",
+      "X-Content-Type-Options": "nosniff", "Content-Disposition": 'inline; filename="resume.pdf"'});
+    return response.end(file.pdf);
+  }
   if (
     request.method === "GET" &&
     Object.hasOwn(pages, url.pathname) &&
@@ -222,6 +242,7 @@ async function handleRequest(request, response) {
       profile:
         database.prepare("SELECT * FROM profiles WHERE user_id = ?").get(id) ||
         {},
+      resumeId: latestResume.get(id)?.id,
       admin: isAdmin(id),
       saved: database
         .prepare(
@@ -283,7 +304,7 @@ async function handleRequest(request, response) {
       database
         .prepare(
           `
-      SELECT users.id, users.email, profiles.name, profiles.education, profiles.skills, profiles.resume, applications.status
+      SELECT users.id, users.email, profiles.name, profiles.education, profiles.skills, profiles.resume, applications.resume_id, applications.status
       FROM applications JOIN users ON users.id = applications.user_id
       LEFT JOIN profiles ON profiles.user_id = users.id WHERE job_id = ? ORDER BY applications.rowid DESC
     `,
@@ -322,6 +343,7 @@ async function handleRequest(request, response) {
       "/api/profile",
       "/api/jobs",
       "/api/apply",
+      "/api/withdraw",
       "/api/save",
       "/api/status",
       "/api/moderation",
@@ -340,7 +362,7 @@ async function handleRequest(request, response) {
     try {
       details = await readBody(
         request,
-        url.pathname === "/api/profile" ? 2900000 : 8192,
+        url.pathname === "/api/profile" ? 5800000 : 8192,
       );
       if (!details || typeof details !== "object" || Array.isArray(details))
         throw new Error("Invalid form");
@@ -463,6 +485,14 @@ http
   });
 // Account actions always use the signed-in user ID from the server session.
 function saveAccountActivity(route, data, userId, response) {
+  if (route === "/api/withdraw") {
+    if (!Number.isSafeInteger(data.id) || data.id < 1) {
+      return sendJson(response, 400, { message: "Choose a valid application." });
+    }
+    database.prepare("DELETE FROM applications WHERE user_id = ? AND job_id = ?")
+      .run(userId, data.id);
+    return sendJson(response, 200, { message: "Application withdrawn." });
+  }
   if (route === "/api/moderation") {
     if (!isAdmin(userId))
       return sendJson(response, 403, { message: "Admin access required." });
@@ -541,9 +571,9 @@ function saveAccountActivity(route, data, userId, response) {
     }
     database
       .prepare(
-        "INSERT OR IGNORE INTO applications (user_id, job_id) VALUES (?, ?)",
+        "INSERT OR IGNORE INTO applications (user_id, job_id, resume_id) VALUES (?, ?, ?)",
       )
-      .run(userId, data.id);
+      .run(userId, data.id, latestResume.get(userId)?.id ?? null);
     return sendJson(response, 200, { message: "Applied" });
   }
 
@@ -615,9 +645,14 @@ function saveAccountActivity(route, data, userId, response) {
       });
     }
   }
-  database
-    .prepare(
-      `
+  const pdf = typeof data.resumeFile === "string" && data.resumeFile ? Buffer.from(data.resumeFile, "base64") : null;
+  if (pdf && (pdf.length > 2 * 1024 * 1024 || pdf.subarray(0, 5).toString() !== "%PDF-" || !pdf.subarray(-1024).includes("%%EOF"))) {
+    return sendJson(response, 400, {message: "Choose a valid PDF up to 2 MB."});
+  }
+  database.exec("BEGIN");
+  try {
+    if (pdf) database.prepare("INSERT INTO resumes (user_id, pdf) VALUES (?, ?)").run(userId, pdf);
+    database.prepare(`
     INSERT OR REPLACE INTO profiles (user_id,name,education,experience,skills,resume,portrait,cover)
     VALUES (?,?,?,?,?,?,?,?)
   `,
@@ -632,5 +667,10 @@ function saveAccountActivity(route, data, userId, response) {
       data.portrait,
       data.cover,
     );
+    database.exec("COMMIT");
+  } catch (error) {
+    database.exec("ROLLBACK");
+    throw error;
+  }
   sendJson(response, 200, { message: "Profile saved" });
 }
